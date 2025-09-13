@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             _status = new StatusStrip();
             _dtxt_status = new ToolStripStatusLabel();
             tableLayoutPanel1 = new TableLayoutPanel();
@@ -37,9 +38,12 @@
             _btn_enable = new CheckBox();
             timer_main = new System.Windows.Forms.Timer(components);
             app_notifyIcon = new NotifyIcon(components);
+            menu_app_notifyicon = new ContextMenuStrip(components);
+            open_ToolStripMenuItem = new ToolStripMenuItem();
             _status.SuspendLayout();
             tableLayoutPanel1.SuspendLayout();
             gbox_time_setting.SuspendLayout();
+            menu_app_notifyicon.SuspendLayout();
             SuspendLayout();
             // 
             // _status
@@ -83,7 +87,7 @@
             gbox_time_setting.Size = new Size(278, 87);
             gbox_time_setting.TabIndex = 0;
             gbox_time_setting.TabStop = false;
-            gbox_time_setting.Text = "登出時間配置";
+            gbox_time_setting.Text = "登出時間";
             // 
             // _time_picker
             // 
@@ -117,9 +121,24 @@
             // 
             // app_notifyIcon
             // 
+            app_notifyIcon.ContextMenuStrip = menu_app_notifyicon;
+            app_notifyIcon.Icon = (Icon)resources.GetObject("app_notifyIcon.Icon");
             app_notifyIcon.Text = "KidCafe";
             app_notifyIcon.Visible = true;
             app_notifyIcon.MouseDoubleClick += app_notifyIcon_MouseDoubleClick;
+            // 
+            // menu_app_notifyicon
+            // 
+            menu_app_notifyicon.Items.AddRange(new ToolStripItem[] { open_ToolStripMenuItem });
+            menu_app_notifyicon.Name = "menu_app_notifyicon";
+            menu_app_notifyicon.Size = new Size(99, 26);
+            // 
+            // open_ToolStripMenuItem
+            // 
+            open_ToolStripMenuItem.Name = "open_ToolStripMenuItem";
+            open_ToolStripMenuItem.Size = new Size(180, 22);
+            open_ToolStripMenuItem.Text = "開啟";
+            //open_ToolStripMenuItem.Click += 開啟ToolStripMenuItem_Click;
             // 
             // MainForm
             // 
@@ -129,6 +148,7 @@
             Controls.Add(tableLayoutPanel1);
             Controls.Add(_status);
             Font = new Font("芫荽", 12F, FontStyle.Regular, GraphicsUnit.Point, 136);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             MinimumSize = new Size(200, 200);
             Name = "MainForm";
             Text = "KidCafe";
@@ -139,6 +159,7 @@
             _status.PerformLayout();
             tableLayoutPanel1.ResumeLayout(false);
             gbox_time_setting.ResumeLayout(false);
+            menu_app_notifyicon.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();
         }
@@ -153,5 +174,7 @@
         private CheckBox _btn_enable;
         private System.Windows.Forms.Timer timer_main;
         private NotifyIcon app_notifyIcon;
+        private ContextMenuStrip menu_app_notifyicon;
+        private ToolStripMenuItem open_ToolStripMenuItem;
     }
 }

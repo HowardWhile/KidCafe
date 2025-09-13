@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Windows.Forms;
 using System.DirectoryServices.AccountManagement;
 using System.Runtime.InteropServices;
@@ -25,19 +25,30 @@ namespace KidCafe
 
             this._time_picker.Format = DateTimePickerFormat.Custom;
             this._time_picker.CustomFormat = "HH:mm:ss";
-            this._time_picker.ShowUpDown = true; // ¥Î¤W¤U½bÀY½Õ¾ã®É¶¡¡A¤£­nÅã¥Ü¤ë¾ä
+            this._time_picker.ShowUpDown = true; // ç”¨ä¸Šä¸‹ç®­é ­èª¿æ•´æ™‚é–“ï¼Œä¸è¦é¡¯ç¤ºæœˆæ›†
 
             this.reset_info();
         }
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-
+            if (this.timer_main.Enabled)
+            {
+                // åªè¦ä¸æ˜¯ç¨‹å¼ä¸»å‹•çµæŸï¼Œå°±æ””æˆªé—œé–‰äº‹ä»¶
+                if (e.CloseReason == CloseReason.UserClosing)
+                {
+                    e.Cancel = true;             // å–æ¶ˆé—œé–‰
+                    this.Hide();                 // éš±è—è¦–çª—
+                    this.ShowInTaskbar = false;  // å¾å·¥ä½œåˆ—ç§»é™¤
+                    app_notifyIcon.Visible = true;  // ç¢ºä¿ NotifyIcon é¡¯ç¤º
+                    app_notifyIcon.ShowBalloonTip(1000, "KidCafe", "ç¨‹å¼ä»åœ¨èƒŒæ™¯åŸ·è¡Œï¼Œé»æ“Šåœ–ç¤ºå¯é‡æ–°é–‹å•Ÿ", ToolTipIcon.Info);
+                }
+            }
         }
 
         private void reset_info()
         {
-            this._dtxt_status.Text = "³Ñ¾l®É¶¡: 00:00:00";
+            this._dtxt_status.Text = "å‰©é¤˜æ™‚é–“: 00:00:00";
 
 
         }
@@ -47,39 +58,40 @@ namespace KidCafe
             CheckBox ckbox = (CheckBox)sender;
             System.Console.WriteLine($"[CheckedChanged] {ckbox.Checked}");
 
-            // ·í¨ú®ø¤Ä¿ï®É¡A­n¨D¿é¤J±K½X
+            // ç•¶å–æ¶ˆå‹¾é¸æ™‚ï¼Œè¦æ±‚è¼¸å…¥å¯†ç¢¼
             if (!ckbox.Checked)
             {
                 string password = PromptPassword();
                 if (!ValidateCurrentUserPassword(password))
                 {
-                    MessageBox.Show("±K½X¿ù»~¡A¾Ş§@¨ú®ø", "ÅçÃÒ¥¢±Ñ",
+                    MessageBox.Show("å¯†ç¢¼éŒ¯èª¤ï¼Œæ“ä½œå–æ¶ˆ", "é©—è­‰å¤±æ•—",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
-                    // ÁÙ­ìª¬ºA¡A«O«ù¤Ä¿ï
+                    // é‚„åŸç‹€æ…‹ï¼Œä¿æŒå‹¾é¸
                     ckbox.Checked = true;
                     return;
                 }
             }
 
-            // ¤Ä¿ï®ÉÂê©w®É¶¡³]©w¡A¤£Åı§ó§ï
+            // å‹¾é¸æ™‚é–å®šæ™‚é–“è¨­å®šï¼Œä¸è®“æ›´æ”¹
             this.gbox_time_setting.Enabled = !ckbox.Checked;
+            ckbox.Text = ckbox.Checked ? "Disable" : "Enable";
 
             if (ckbox.Checked)
             {
-                // Åª¨ú¥Ø«e¿ï¾Üªº®É¶¡§@¬°µn¥X®É¶¡
+                // è®€å–ç›®å‰é¸æ“‡çš„æ™‚é–“ä½œç‚ºç™»å‡ºæ™‚é–“
                 this.logout_time = this._time_picker.Value;
                 System.Console.WriteLine($"[Apply] logout_time: {this.logout_time}");
 
-                // ±Ò¥Î¥D­p®É¾¹
+                // å•Ÿç”¨ä¸»è¨ˆæ™‚å™¨
                 this.timer_main.Enabled = true;
             }
             else
             {
-                // ¨ú®ø¤Ä¿ï ¡÷ ­«¸m¸ê°T
+                // å–æ¶ˆå‹¾é¸ â†’ é‡ç½®è³‡è¨Š
                 this.reset_info();
 
-                // °±¥Î¥D­p®É¾¹
+                // åœç”¨ä¸»è¨ˆæ™‚å™¨
                 this.timer_main.Enabled = false;
             }
         }
@@ -88,23 +100,24 @@ namespace KidCafe
         private void timer_main_Tick(object sender, EventArgs e)
         {
             var sp = this.logout_time - System.DateTime.Now;
-            this._dtxt_status.Text = $"³Ñ¾l®É¶¡: {(int)sp.TotalHours:D2}:{sp.Minutes:D2}:{sp.Seconds:D2}";
+            this._dtxt_status.Text = $"å‰©é¤˜æ™‚é–“: {(int)sp.TotalHours:D2}:{sp.Minutes:D2}:{sp.Seconds:D2}";
+            this.app_notifyIcon.Text = this._dtxt_status.Text;
 
             if (sp.TotalSeconds <= 0)
             {
-                System.Console.WriteLine("[Timer] ®É¶¡¨ì¡A°õ¦æÂê©w¨ÃÃö³¬µ{¦¡");
+                System.Console.WriteLine("[Timer] æ™‚é–“åˆ°ï¼ŒåŸ·è¡Œé–å®šä¸¦é—œé–‰ç¨‹å¼");
 
                 try
                 {
-                    // Âê©w¹q¸£ (µ¥¦P«ö¤U Win+L)
+                    // é–å®šé›»è…¦ (ç­‰åŒæŒ‰ä¸‹ Win+L)
                     LockWorkStation();
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Âê©w¹q¸£¥¢±Ñ¡G" + ex.Message, "¿ù»~", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("é–å®šé›»è…¦å¤±æ•—ï¼š" + ex.Message, "éŒ¯èª¤", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
 
-                // Ãö³¬µ{¦¡
+                // é—œé–‰ç¨‹å¼
                 this.timer_main.Enabled = false;
                 Application.Exit();
             }
@@ -112,14 +125,16 @@ namespace KidCafe
 
         private void app_notifyIcon_MouseDoubleClick(object sender, MouseEventArgs e)
         {
-
+            // é›™æ“Šåœ–ç¤ºé‚„åŸè¦–çª—
+            this.Show();
+            this.WindowState = FormWindowState.Normal;
         }
 
         private void MainForm_Resize(object sender, EventArgs e)
         {
             if (this.WindowState == FormWindowState.Minimized)
             {
-                //this.Hide();
+                this.Hide();
                 this.app_notifyIcon.Visible = true;
             }
         }
